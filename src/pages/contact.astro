@@ -1,0 +1,599 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/PageHero.astro';
+
+const infoItems = [
+  { label: '電子郵件', value: 'hello@saogabriel.ai', href: 'mailto:hello@saogabriel.ai' },
+  { label: '聯絡電話', value: '+886 2 0000 0000', href: 'tel:+886200000000' },
+  { label: '服務地區', value: '台灣 · 台北（可遠端進行）' },
+  { label: '回覆時間', value: '1–2 個工作日內' },
+];
+
+const steps = [
+  { n: '01', t: '填寫表單', d: '告訴我們你的公司概況與當前最困擾的環節。' },
+  { n: '02', t: '安排對談', d: '我們會在 1–2 個工作日內聯繫，約定 45 分鐘免費對談。' },
+  { n: '03', t: '取得建議', d: '對談中盤點現況，給出務實的第一步建議與範圍。' },
+];
+---
+
+<Layout
+  title="預約諮詢"
+  description="預約 São Gabriel AI 的免費初步診斷，聊聊你企業的 AI 轉型起點。我們會在 1–2 個工作日內與你聯繫。"
+>
+  <PageHero
+    eyebrow="預約諮詢"
+    title="聊聊你的下一步"
+    desc="留下需求，我們會安排一次 45 分鐘的免費對談，盤點現況、指出最高價值的切入點。不收費，也不需要任何承諾。"
+  />
+
+  <section class="section">
+    <div class="container contact-grid">
+      <!-- FORM -->
+      <div class="form-wrap reveal">
+        <form class="contact-form" id="contactForm" novalidate>
+          <div class="form-row">
+            <label class="field">
+              <span class="field-label">公司名稱 <em>*</em></span>
+              <input type="text" name="company" required placeholder="例：某某精密工業股份有限公司" autocomplete="organization" />
+              <span class="field-error" data-error-for="company"></span>
+            </label>
+            <label class="field">
+              <span class="field-label">聯絡人姓名 <em>*</em></span>
+              <input type="text" name="name" required placeholder="您的稱呼" autocomplete="name" />
+              <span class="field-error" data-error-for="name"></span>
+            </label>
+          </div>
+
+          <div class="form-row">
+            <label class="field">
+              <span class="field-label">電子郵件 <em>*</em></span>
+              <input type="email" name="email" required placeholder="you@company.com" autocomplete="email" />
+              <span class="field-error" data-error-for="email"></span>
+            </label>
+            <label class="field">
+              <span class="field-label">聯絡電話</span>
+              <input type="tel" name="phone" placeholder="選填，方便我們致電" autocomplete="tel" />
+            </label>
+          </div>
+
+          <div class="form-row">
+            <label class="field">
+              <span class="field-label">公司規模</span>
+              <select name="size">
+                <option value="">請選擇</option>
+                <option>1–10 人</option>
+                <option>11–30 人</option>
+                <option>31–100 人</option>
+                <option>101–300 人</option>
+                <option>300 人以上</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="field-label">您的角色</span>
+              <select name="role">
+                <option value="">請選擇</option>
+                <option>企業主／負責人</option>
+                <option>IT 經理／資訊主管</option>
+                <option>部門主管</option>
+                <option>專案推動者</option>
+                <option>其他</option>
+              </select>
+            </label>
+          </div>
+
+          <fieldset class="field field--full">
+            <legend class="field-label">想了解的服務（可多選）</legend>
+            <div class="checkbox-grid">
+              <label class="check">
+                <input type="checkbox" name="interest" value="AI 轉型策略諮詢" />
+                <span>AI 轉型策略諮詢</span>
+              </label>
+              <label class="check">
+                <input type="checkbox" name="interest" value="AI 落地實戰培訓" />
+                <span>AI 落地實戰培訓</span>
+              </label>
+              <label class="check">
+                <input type="checkbox" name="interest" value="兩者皆有興趣" />
+                <span>兩者皆有興趣</span>
+              </label>
+              <label class="check">
+                <input type="checkbox" name="interest" value="還在評估中" />
+                <span>還在評估中</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <label class="field field--full">
+            <span class="field-label">目前最困擾你的挑戰 <em>*</em></span>
+            <textarea name="message" rows="5" required placeholder="例：IT 只有兩個人，想用 AI 減輕客服與行政的負擔，但不確定該從哪裡開始。"></textarea>
+            <span class="field-error" data-error-for="message"></span>
+          </label>
+
+          <label class="field field--full consent">
+            <input type="checkbox" name="consent" required />
+            <span>我同意 São Gabriel AI 依隱私政策使用我提供的資料，以聯繫我並回覆本次諮詢。</span>
+          </label>
+          <span class="field-error consent-error" data-error-for="consent"></span>
+
+          <button type="submit" class="btn btn--gold form-submit">送出並預約免費對談</button>
+
+          <p class="form-note">
+            送出後我們會在 1–2 個工作日內與你聯繫。我們不會將你的資料用於其他用途。
+          </p>
+        </form>
+
+        <div class="form-success" id="formSuccess" hidden>
+          <span class="success-mark" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none">
+              <circle cx="24" cy="24" r="21" stroke="currentColor" stroke-width="1.5" opacity="0.5" />
+              <path d="M15 25 L21 31 L34 17" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <h3 class="h3">已收到你的訊息，謝謝！</h3>
+          <p class="muted">
+            我們會在 1–2 個工作日內與你聯繫，安排那場免費對談。
+            在此之前，歡迎先瀏覽我們的服務方案或落地場景。
+          </p>
+          <a href="/scenarios" class="btn btn--ghost">看看落地場景</a>
+        </div>
+      </div>
+
+      <!-- SIDE -->
+      <aside class="aside reveal">
+        <div class="aside-card">
+          <h3 class="aside-title">聯絡資訊</h3>
+          <ul class="info-list">
+            {infoItems.map((item) => (
+              <li>
+                <span class="info-label">{item.label}</span>
+                {item.href ? (
+                  <a href={item.href} class="info-value info-value--link">{item.value}</a>
+                ) : (
+                  <span class="info-value">{item.value}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="aside-card aside-card--steps">
+          <h3 class="aside-title">接下來會發生什麼</h3>
+          <ol class="step-list">
+            {steps.map((s) => (
+              <li class="step">
+                <span class="step-num">{s.n}</span>
+                <div>
+                  <h4 class="step-title">{s.t}</h4>
+                  <p class="step-body">{s.d}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <div class="aside-quote">
+          <p>Navigare necesse est, vivere non est necesse.</p>
+          <span>航行是必要的，活著不是。</span>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: var(--space-12);
+    align-items: start;
+  }
+
+  /* ---- Form ---- */
+  .contact-form {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-6);
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .field--full {
+    grid-column: 1 / -1;
+  }
+
+  .field-label {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: 0.02em;
+    padding: 0;
+  }
+
+  .field-label em {
+    color: var(--accent);
+    font-style: normal;
+  }
+
+  input[type='text'],
+  input[type='email'],
+  input[type='tel'],
+  select,
+  textarea {
+    width: 100%;
+    font-family: inherit;
+    font-size: 0.96rem;
+    color: var(--text);
+    background: rgba(7, 17, 32, 0.6);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 13px 15px;
+    transition: border-color var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out), background-color var(--dur) var(--ease-out);
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 120px;
+    line-height: 1.7;
+  }
+
+  select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' stroke='%239fb0c4' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 15px center;
+    padding-right: 40px;
+    cursor: pointer;
+  }
+
+  select option {
+    background: var(--bg-elevated);
+    color: var(--text);
+  }
+
+  ::placeholder {
+    color: var(--text-faint);
+  }
+
+  input:focus,
+  select:focus,
+  textarea:focus {
+    outline: none;
+    border-color: var(--primary-bright);
+    box-shadow: 0 0 0 3px rgba(45, 165, 199, 0.18);
+    background: rgba(7, 17, 32, 0.85);
+  }
+
+  input[aria-invalid='true'],
+  textarea[aria-invalid='true'] {
+    border-color: #e06a6a;
+    box-shadow: 0 0 0 3px rgba(224, 106, 106, 0.15);
+  }
+
+  .field-error {
+    font-size: 0.8rem;
+    color: #ef9a9a;
+    min-height: 0;
+    display: none;
+  }
+
+  .field-error.is-shown {
+    display: block;
+  }
+
+  fieldset.field {
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+
+  .checkbox-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-3);
+    margin-top: var(--space-2);
+  }
+
+  .check,
+  .consent {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 0.93rem;
+    color: var(--text-muted);
+    cursor: pointer;
+    line-height: 1.6;
+  }
+
+  .check input,
+  .consent input {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin-top: 3px;
+    accent-color: var(--primary-bright);
+    cursor: pointer;
+  }
+
+  .consent {
+    grid-column: 1 / -1;
+  }
+
+  .consent-error {
+    margin-top: calc(-1 * var(--space-4));
+  }
+
+  .form-submit {
+    justify-self: start;
+    margin-top: var(--space-2);
+  }
+
+  .form-note {
+    font-size: 0.82rem;
+    color: var(--text-faint);
+  }
+
+  /* ---- Success ---- */
+  .form-success {
+    display: grid;
+    place-items: start;
+    justify-items: start;
+    gap: var(--space-4);
+    padding: var(--space-12);
+    border-radius: var(--radius);
+    border: 1px solid rgba(45, 165, 199, 0.35);
+    background: linear-gradient(165deg, rgba(45, 165, 199, 0.12), rgba(10, 22, 40, 0.5));
+  }
+
+  .success-mark {
+    color: var(--primary-bright);
+    width: 56px;
+    height: 56px;
+  }
+
+  .success-mark svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .form-success p {
+    max-width: 46ch;
+  }
+
+  /* ---- Aside ---- */
+  .aside {
+    display: grid;
+    gap: var(--space-6);
+    position: sticky;
+    top: 100px;
+  }
+
+  .aside-card {
+    padding: var(--space-8);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .aside-title {
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: var(--space-6);
+  }
+
+  .info-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .info-list li {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .info-list li:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .info-label {
+    font-size: 0.78rem;
+    color: var(--text-faint);
+    letter-spacing: 0.06em;
+  }
+
+  .info-value {
+    font-size: 1rem;
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .info-value--link {
+    color: var(--primary-bright);
+    transition: color var(--dur) var(--ease-out);
+    width: fit-content;
+  }
+
+  .info-value--link:hover {
+    color: var(--accent);
+  }
+
+  .aside-card--steps {
+    background: linear-gradient(165deg, rgba(30, 111, 159, 0.1), rgba(10, 22, 40, 0.4));
+  }
+
+  .step-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .step {
+    display: flex;
+    gap: var(--space-4);
+    align-items: flex-start;
+  }
+
+  .step-num {
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--accent);
+    border: 1px solid rgba(212, 162, 76, 0.3);
+    border-radius: var(--radius-sm);
+    padding: 4px 8px;
+    flex-shrink: 0;
+    line-height: 1;
+  }
+
+  .step-title {
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .step-body {
+    margin-top: var(--space-1);
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  .aside-quote {
+    padding: var(--space-6) var(--space-8);
+    border-left: 2px solid var(--accent);
+    background: var(--accent-dim);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  }
+
+  .aside-quote p {
+    font-family: var(--font-display);
+    font-style: italic;
+    color: var(--text);
+    font-size: 1.02rem;
+  }
+
+  .aside-quote span {
+    display: block;
+    margin-top: var(--space-2);
+    font-size: 0.84rem;
+    color: var(--text-muted);
+  }
+
+  @media (max-width: 980px) {
+    .contact-grid {
+      grid-template-columns: 1fr;
+    }
+    .aside {
+      position: static;
+    }
+  }
+
+  @media (max-width: 620px) {
+    .form-row,
+    .checkbox-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  const form = document.getElementById('contactForm') as HTMLFormElement | null;
+  const success = document.getElementById('formSuccess');
+
+  const scrollToEl = (el: Element | null) => {
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY - 120;
+    window.scrollTo({ top, behavior: 'smooth' });
+  };
+
+  const showError = (name: string, message: string) => {
+    const el = document.querySelector(`[data-error-for="${name}"]`);
+    if (el) {
+      el.textContent = message;
+      el.classList.add('is-shown');
+    }
+    const field = form?.querySelector(`[name="${name}"]`);
+    if (field) field.setAttribute('aria-invalid', 'true');
+  };
+
+  const clearError = (name: string) => {
+    const el = document.querySelector(`[data-error-for="${name}"]`);
+    if (el) {
+      el.textContent = '';
+      el.classList.remove('is-shown');
+    }
+    const field = form?.querySelector(`[name="${name}"]`);
+    if (field) field.removeAttribute('aria-invalid');
+  };
+
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    let valid = true;
+
+    const required: Array<[string, string]> = [
+      ['company', '請填寫公司名稱'],
+      ['name', '請填寫聯絡人姓名'],
+      ['email', '請填寫電子郵件'],
+      ['message', '請簡述你目前遇到的挑戰'],
+    ];
+
+    required.forEach(([name, msg]) => {
+      const field = form.querySelector(`[name="${name}"]`) as HTMLInputElement | HTMLTextAreaElement | null;
+      clearError(name);
+      const value = field?.value.trim() ?? '';
+      if (!value) {
+        showError(name, msg);
+        valid = false;
+      } else if (name === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+        showError(name, '電子郵件格式不正確');
+        valid = false;
+      }
+    });
+
+    const consent = form.querySelector('[name="consent"]') as HTMLInputElement | null;
+    clearError('consent');
+    if (!consent?.checked) {
+      showError('consent', '請勾選同意條款以繼續');
+      valid = false;
+    }
+
+    if (!valid) {
+      scrollToEl(form.querySelector('[aria-invalid="true"]'));
+      return;
+    }
+
+    // NOTE: 串接後端 / 表單服務（如 Formspree、自家 API）後，請改為實際送出。
+    // 目前為前端示範，直接顯示成功狀態。
+    form.hidden = true;
+    if (success) {
+      success.hidden = false;
+      scrollToEl(success);
+    }
+  });
+
+  form?.querySelectorAll('input, textarea').forEach((el) => {
+    el.addEventListener('input', () => {
+      const name = (el as HTMLInputElement).name;
+      if (name) clearError(name);
+    });
+  });
+</script>
