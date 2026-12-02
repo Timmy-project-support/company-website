@@ -1,0 +1,191 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PageHero from '../../components/PageHero.astro';
+import { LOCALES, type Locale } from '../../i18n/config';
+import { about } from '../../i18n/content/about';
+import { localizePath } from '../../i18n/utils';
+
+export function getStaticPaths() {
+  return LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const locale = Astro.params.lang as Locale;
+const c = about[locale];
+const toneClass = (tone?: 'accent' | 'bright') =>
+  tone === 'accent' ? 'text-accent' : tone === 'bright' ? 'text-bright' : '';
+---
+
+<Layout locale={locale} title={c.hero.eyebrow} description={c.hero.desc} path="/about">
+  <PageHero eyebrow={c.hero.eyebrow} title={c.hero.title} desc={c.hero.desc} />
+
+  <section class="section">
+    <div class="container story-grid">
+      <div class="story-copy reveal">
+        <span class="eyebrow">{c.story.eyebrow}</span>
+        <h2 class="h2">{c.story.title}</h2>
+        <div class="story-body">
+          {c.story.paragraphs.map((p) => (
+            <p>
+              {p.segments.map((s) =>
+                s.tone ? <strong class={toneClass(s.tone)}>{s.text}</strong> : <>{s.text}</>
+              )}
+            </p>
+          ))}
+        </div>
+      </div>
+
+      <aside class="story-timeline reveal">
+        <ol class="timeline">
+          {c.milestones.map((m) => (
+            <li class="timeline-item">
+              <span class="timeline-era">{m.era}</span>
+              <div class="timeline-content">
+                <h3 class="timeline-title">{m.title}</h3>
+                <p class="timeline-body">{m.body}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </aside>
+    </div>
+  </section>
+
+  <section class="mission-section">
+    <div class="container">
+      <div class="mission-card reveal">
+        <span class="eyebrow">{c.mission.eyebrow}</span>
+        <p class="mission-text">
+          {c.mission.before}
+          <span class="text-accent">{c.mission.em}</span>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <header class="section-head reveal">
+        <span class="eyebrow">{c.values.eyebrow}</span>
+        <h2 class="h2">{c.values.title}</h2>
+      </header>
+      <div class="value-grid">
+        {c.values.items.map((v, i) => (
+          <article class="value-card reveal">
+            <span class="value-num">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="value-title">{v.title}</h3>
+            <p class="value-body">{v.body}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section work-section">
+    <div class="container">
+      <header class="section-head reveal">
+        <span class="eyebrow">{c.work.eyebrow}</span>
+        <h2 class="h2">{c.work.title}</h2>
+      </header>
+      <div class="work-grid">
+        {c.work.items.map((p) => (
+          <article class="work-item reveal">
+            <span class="work-en">{p.k}</span>
+            <h3 class="work-title">{p.zh}</h3>
+            <p class="work-body">{p.body}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-section">
+    <div class="container">
+      <div class="cta-card reveal">
+        <div class="cta-content">
+          <span class="eyebrow">{c.cta.eyebrow}</span>
+          <h2 class="h2">{c.cta.title}</h2>
+          <p class="lead">{c.cta.lead}</p>
+          <div class="cta-actions">
+            <a href={localizePath('/contact', locale)} class="btn btn--gold">{c.cta.primary}</a>
+            <a href={localizePath('/services', locale)} class="btn btn--ghost">{c.cta.secondary}</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .story-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: var(--space-16); align-items: start; }
+  .story-copy .h2 { margin-top: var(--space-4); margin-bottom: var(--space-8); }
+  .story-body { display: grid; gap: var(--space-5); color: var(--text-muted); font-size: 1.04rem; line-height: 1.85; }
+  .story-body strong { font-weight: 700; }
+  .story-timeline { position: relative; padding-left: var(--space-6); border-left: 1px solid var(--border); }
+  .timeline { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-8); }
+  .timeline-item { position: relative; }
+  .timeline-item::before {
+    content: ''; position: absolute; left: calc(-1 * var(--space-6) - 5px); top: 6px;
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--accent); box-shadow: 0 0 0 4px var(--accent-dim);
+  }
+  .timeline-era { font-family: var(--font-display); font-size: 0.86rem; font-weight: 700; letter-spacing: 0.1em; color: var(--primary-bright); }
+  .timeline-title { margin-top: var(--space-1); font-size: 1.12rem; font-weight: 700; }
+  .timeline-body { margin-top: var(--space-2); color: var(--text-muted); font-size: 0.92rem; }
+
+  .mission-section { padding-block: var(--space-12); }
+  .mission-card {
+    position: relative; text-align: center;
+    padding: clamp(40px, 7vw, 88px) clamp(24px, 5vw, 64px);
+    border-radius: var(--radius-lg); border: 1px solid var(--border-strong);
+    background:
+      radial-gradient(800px 300px at 50% 0%, rgba(45, 165, 199, 0.14), transparent 65%),
+      linear-gradient(160deg, rgba(30, 111, 159, 0.14), rgba(10, 22, 40, 0.5));
+    overflow: hidden;
+  }
+  .mission-card .eyebrow { justify-content: center; }
+  .mission-text {
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 3.2vw, 2.15rem);
+    font-weight: 700; line-height: 1.5; margin-top: var(--space-6);
+    max-width: 30ch; margin-inline: auto; text-wrap: balance;
+  }
+
+  .section-head { margin-bottom: var(--space-12); }
+  .value-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-6); }
+  .value-card {
+    padding: var(--space-8); border-radius: var(--radius);
+    border: 1px solid var(--border); background: var(--surface);
+    transition: transform var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out), background-color var(--dur) var(--ease-out);
+  }
+  .value-card:hover { transform: translateY(-4px); border-color: rgba(212, 162, 76, 0.3); background: var(--surface-hover); }
+  .value-num { font-family: var(--font-display); font-size: 0.9rem; font-weight: 700; color: var(--accent); letter-spacing: 0.1em; }
+  .value-title { margin-top: var(--space-4); font-size: 1.24rem; font-weight: 700; }
+  .value-body { margin-top: var(--space-3); color: var(--text-muted); font-size: 0.96rem; }
+
+  .work-section { border-top: 1px solid var(--border); background: linear-gradient(180deg, rgba(7, 17, 32, 0.5), transparent); }
+  .work-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-6); }
+  .work-item { position: relative; padding-top: var(--space-6); border-top: 2px solid var(--border); transition: border-color var(--dur) var(--ease-out); }
+  .work-item:hover { border-top-color: var(--accent); }
+  .work-en { font-family: var(--font-display); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--primary-bright); }
+  .work-title { margin-top: var(--space-3); font-size: 1.16rem; font-weight: 700; }
+  .work-body { margin-top: var(--space-3); color: var(--text-muted); font-size: 0.93rem; }
+
+  .cta-section { padding-block: var(--space-16); }
+  .cta-card {
+    padding: clamp(40px, 6vw, 72px); border-radius: var(--radius-lg);
+    border: 1px solid rgba(212, 162, 76, 0.28);
+    background:
+      radial-gradient(700px 320px at 90% 0%, rgba(212, 162, 76, 0.16), transparent 60%),
+      linear-gradient(160deg, rgba(30, 111, 159, 0.22), rgba(10, 22, 40, 0.6));
+  }
+  .cta-content { max-width: 60ch; }
+  .cta-content .h2 { margin-top: var(--space-4); }
+  .cta-content .lead { margin-top: var(--space-6); }
+  .cta-actions { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-8); }
+
+  @media (max-width: 980px) {
+    .story-grid { grid-template-columns: 1fr; gap: var(--space-12); }
+    .work-grid { grid-template-columns: repeat(2, 1fr); gap: var(--space-8) var(--space-6); }
+  }
+  @media (max-width: 720px) { .value-grid, .work-grid { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,405 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { LOCALES, type Locale } from '../../i18n/config';
+import { home } from '../../i18n/content/home';
+import { common } from '../../i18n/common';
+import { localizePath } from '../../i18n/utils';
+
+export function getStaticPaths() {
+  return LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const locale = Astro.params.lang as Locale;
+const c = home[locale];
+const meta = common[locale].meta;
+---
+
+<Layout locale={locale} title={meta.homeTitle} description={meta.homeDesc} path="/">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container hero-inner">
+      <div class="hero-copy">
+        <span class="eyebrow reveal">{c.hero.eyebrow}</span>
+        <h1 class="display reveal">
+          {c.hero.titleLines.map((line) => <>{line}<br /></>)}
+          <span class="hero-em">{c.hero.titleEm}</span>
+        </h1>
+        <p class="lead hero-lead reveal">{c.hero.lead}</p>
+        <div class="hero-actions reveal">
+          <a href={localizePath('/contact', locale)} class="btn btn--primary">{c.hero.ctaPrimary}</a>
+          <a href={localizePath('/services', locale)} class="btn btn--ghost">{c.hero.ctaSecondary}</a>
+        </div>
+        <ul class="hero-facts reveal">
+          {c.hero.facts.map((f) => (
+            <li><strong>{f.strong}</strong><span>{f.span}</span></li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="hero-visual reveal" aria-hidden="true">
+        <div class="compass-card">
+          <svg viewBox="0 0 300 300" class="compass-svg">
+            <circle cx="150" cy="150" r="132" fill="none" stroke="#1e6f9f" stroke-width="1" opacity="0.5" />
+            <circle cx="150" cy="150" r="104" fill="none" stroke="#d4a24c" stroke-width="0.7" opacity="0.4" />
+            <circle cx="150" cy="150" r="70" fill="none" stroke="#1e6f9f" stroke-width="0.7" opacity="0.35" />
+            <g stroke="#2da5c7" stroke-width="0.6" opacity="0.5">
+              <line x1="150" y1="18" x2="150" y2="282" />
+              <line x1="18" y1="150" x2="282" y2="150" />
+              <line x1="57" y1="57" x2="243" y2="243" />
+              <line x1="243" y1="57" x2="57" y2="243" />
+            </g>
+            <path d="M150 44 L162 150 L150 150 Z" fill="#d4a24c" />
+            <path d="M150 44 L138 150 L150 150 Z" fill="#e8bd6d" opacity="0.75" />
+            <path d="M150 256 L138 150 L150 150 Z" fill="#1e6f9f" />
+            <path d="M150 256 L162 150 L150 150 Z" fill="#2da5c7" opacity="0.8" />
+            <path d="M256 150 L150 138 L150 150 Z" fill="#1e6f9f" />
+            <path d="M256 150 L150 162 L150 150 Z" fill="#2da5c7" opacity="0.8" />
+            <path d="M44 150 L150 162 L150 150 Z" fill="#1e6f9f" />
+            <path d="M44 150 L150 138 L150 150 Z" fill="#2da5c7" opacity="0.8" />
+            <circle cx="150" cy="150" r="6" fill="#f4f6f8" />
+            <circle cx="150" cy="150" r="14" fill="none" stroke="#d4a24c" stroke-width="1" opacity="0.6" />
+            <text x="150" y="30" text-anchor="middle" fill="#d4a24c" font-size="12" font-family="serif" opacity="0.85">N</text>
+            <text x="150" y="284" text-anchor="middle" fill="#9fb0c4" font-size="11" font-family="serif" opacity="0.7">S</text>
+            <text x="284" y="154" text-anchor="middle" fill="#9fb0c4" font-size="11" font-family="serif" opacity="0.7">E</text>
+            <text x="18" y="154" text-anchor="middle" fill="#9fb0c4" font-size="11" font-family="serif" opacity="0.7">W</text>
+          </svg>
+          <div class="compass-ring"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STRIP -->
+  <section class="strip">
+    <div class="container strip-inner">
+      <p class="reveal">
+        {c.strip.parts.map((p) => (
+          <span class={p.tone === 'accent' ? 'text-accent' : p.tone === 'bright' ? 'text-bright' : ''}>
+            {p.text}
+          </span>
+        ))}
+      </p>
+    </div>
+  </section>
+
+  <!-- PAIN -->
+  <section class="section" id="pain">
+    <div class="container">
+      <header class="section-head reveal">
+        <span class="eyebrow">{c.pain.eyebrow}</span>
+        <h2 class="h2">{c.pain.title}</h2>
+        <p class="lead section-sub">{c.pain.sub}</p>
+      </header>
+      <div class="pain-grid">
+        {c.pain.items.map((p) => (
+          <article class="pain-card reveal">
+            <span class="pain-num">{p.n}</span>
+            <h3 class="pain-title">{p.title}</h3>
+            <p class="pain-body">{p.body}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICES -->
+  <section class="section services-section" id="services">
+    <div class="container">
+      <header class="section-head reveal">
+        <span class="eyebrow">{c.servicesBlock.eyebrow}</span>
+        <h2 class="h2">{c.servicesBlock.title}</h2>
+        <p class="lead section-sub">{c.servicesBlock.sub}</p>
+      </header>
+      <div class="service-grid">
+        {c.servicesBlock.items.map((s) => (
+          <article class="service-card reveal">
+            <div class="service-head">
+              <span class="service-icon" aria-hidden="true">
+                {s.icon === 'compass' ? (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M15.5 8.5 L13.2 13.2 L8.5 15.5 L10.8 10.8 Z" fill="currentColor" stroke="none" />
+                  </svg>
+                ) : (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M12 3 v16" />
+                    <path d="M12 5 L18 8 L12 11 Z" fill="currentColor" stroke="none" />
+                    <path d="M12 9 L6 12 L12 15 Z" fill="currentColor" stroke="none" opacity="0.7" />
+                    <path d="M5 21 h14" />
+                  </svg>
+                )}
+              </span>
+              <span class="service-tag">{s.tag}</span>
+            </div>
+            <h3 class="h3 service-title">{s.title}</h3>
+            <p class="service-body">{s.body}</p>
+            <ul class="service-points">
+              {s.points.map((pt) => <li>{pt}</li>)}
+            </ul>
+            <a href={localizePath(s.href, locale)} class="service-link">
+              {s.cta}
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M3 8 H13 M9 4 L13 8 L9 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- VOYAGE -->
+  <section class="section voyage-section" id="voyage">
+    <div class="container">
+      <header class="section-head reveal">
+        <span class="eyebrow">{c.voyage.eyebrow}</span>
+        <h2 class="h2">{c.voyage.title}</h2>
+        <p class="lead section-sub">{c.voyage.sub}</p>
+      </header>
+      <ol class="voyage-track">
+        {c.voyage.items.map((v, i) => (
+          <li class="voyage-step reveal">
+            <div class="voyage-marker"><span class="voyage-index">{String(i + 1).padStart(2, '0')}</span></div>
+            <div class="voyage-content">
+              <div class="voyage-meta">
+                <span class="voyage-step-name">{v.step}</span>
+                <span class="voyage-en">{v.en}</span>
+              </div>
+              <h3 class="voyage-title">{v.title}</h3>
+              <p class="voyage-body">{v.body}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- REASONS -->
+  <section class="section">
+    <div class="container">
+      <header class="section-head reveal">
+        <span class="eyebrow">{c.reasons.eyebrow}</span>
+        <h2 class="h2">{c.reasons.title}</h2>
+      </header>
+      <div class="reason-grid">
+        {c.reasons.items.map((r) => (
+          <article class="reason-item reveal">
+            <span class="reason-dot" aria-hidden="true"></span>
+            <h3 class="reason-title">{r.title}</h3>
+            <p class="reason-body">{r.body}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <div class="container">
+      <div class="cta-card reveal">
+        <div class="cta-grid"></div>
+        <div class="cta-content">
+          <span class="eyebrow">{c.cta.eyebrow}</span>
+          <h2 class="h2">{c.cta.title}</h2>
+          <p class="lead">{c.cta.lead}</p>
+          <div class="cta-actions">
+            <a href={localizePath('/contact', locale)} class="btn btn--gold">{c.cta.primary}</a>
+            <a href={localizePath('/scenarios', locale)} class="btn btn--ghost">{c.cta.secondary}</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .hero {
+    position: relative;
+    padding-top: clamp(48px, 8vw, 96px);
+    padding-bottom: clamp(56px, 8vw, 96px);
+    overflow: hidden;
+  }
+  .hero-inner {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    align-items: center;
+    gap: var(--space-16);
+  }
+  .hero-em {
+    background: linear-gradient(120deg, var(--accent-bright), var(--primary-bright));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .hero-lead { margin-top: var(--space-8); max-width: 46ch; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-8); }
+  .hero-facts {
+    list-style: none; padding: 0; margin: var(--space-12) 0 0;
+    display: flex; flex-wrap: wrap; gap: var(--space-8);
+    border-top: 1px solid var(--border); padding-top: var(--space-6);
+  }
+  .hero-facts li { display: flex; flex-direction: column; gap: 2px; }
+  .hero-facts strong { font-family: var(--font-display); font-size: 1.02rem; font-weight: 700; color: var(--text); }
+  .hero-facts span { font-size: 0.82rem; color: var(--text-faint); letter-spacing: 0.04em; }
+  .hero-visual { display: grid; place-items: center; }
+  .compass-card {
+    position: relative; width: min(430px, 88vw); aspect-ratio: 1;
+    animation: floaty 9s var(--ease-in-out) infinite;
+  }
+  .compass-svg { width: 100%; height: 100%; filter: drop-shadow(0 0 40px rgba(45, 165, 199, 0.22)); }
+  .compass-ring {
+    position: absolute; inset: 4%; border-radius: 50%;
+    border: 1px dashed rgba(212, 162, 76, 0.22);
+    animation: spin 60s linear infinite;
+  }
+  @keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .strip {
+    border-block: 1px solid var(--border);
+    background: linear-gradient(90deg, rgba(30, 111, 159, 0.08), rgba(212, 162, 76, 0.06));
+  }
+  .strip-inner { padding-block: var(--space-12); text-align: center; }
+  .strip-inner p {
+    font-family: var(--font-display);
+    font-size: clamp(1.15rem, 2.4vw, 1.7rem);
+    line-height: 1.6; color: var(--text);
+    max-width: 46ch; margin-inline: auto; font-weight: 600;
+  }
+
+  .section-head { max-width: 60ch; margin-bottom: var(--space-16); }
+  .section-head .h2 { margin-top: var(--space-4); }
+  .section-sub { margin-top: var(--space-6); }
+
+  .pain-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-6); }
+  .pain-card {
+    position: relative; padding: var(--space-8);
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden;
+    transition: border-color var(--dur) var(--ease-out), background-color var(--dur) var(--ease-out), transform var(--dur) var(--ease-out);
+  }
+  .pain-card::before {
+    content: ''; position: absolute; inset: 0 0 auto 0; height: 2px;
+    background: linear-gradient(90deg, var(--primary-bright), transparent);
+    opacity: 0; transition: opacity var(--dur) var(--ease-out);
+  }
+  .pain-card:hover { border-color: var(--border-strong); background: var(--surface-hover); transform: translateY(-4px); }
+  .pain-card:hover::before { opacity: 1; }
+  .pain-num { font-family: var(--font-display); font-size: 0.95rem; font-weight: 700; color: var(--accent); letter-spacing: 0.1em; }
+  .pain-title { margin-top: var(--space-4); font-size: 1.28rem; font-weight: 700; }
+  .pain-body { margin-top: var(--space-3); color: var(--text-muted); font-size: 0.98rem; }
+
+  .services-section { position: relative; }
+  .service-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-6); }
+  .service-card {
+    display: flex; flex-direction: column;
+    padding: var(--space-12) var(--space-8);
+    border-radius: var(--radius-lg); border: 1px solid var(--border);
+    background: linear-gradient(170deg, rgba(30, 111, 159, 0.1), rgba(10, 22, 40, 0.4));
+    transition: transform var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out);
+  }
+  .service-card:hover { transform: translateY(-6px); border-color: rgba(45, 165, 199, 0.4); box-shadow: var(--shadow-glow); }
+  .service-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-6); }
+  .service-icon {
+    display: grid; place-items: center; width: 52px; height: 52px;
+    border-radius: var(--radius-sm); color: var(--accent);
+    background: var(--accent-dim); border: 1px solid rgba(212, 162, 76, 0.25);
+  }
+  .service-icon svg { width: 26px; height: 26px; }
+  .service-tag {
+    font-size: 0.76rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--primary-bright); padding: 6px 14px;
+    border: 1px solid rgba(45, 165, 199, 0.3); border-radius: var(--radius-pill);
+  }
+  .service-title { margin-bottom: var(--space-4); }
+  .service-body { color: var(--text-muted); }
+  .service-points { list-style: none; padding: 0; margin: var(--space-6) 0 var(--space-8); display: grid; gap: var(--space-3); }
+  .service-points li { position: relative; padding-left: 26px; color: var(--text); font-size: 0.95rem; }
+  .service-points li::before {
+    content: ''; position: absolute; left: 0; top: 0.62em;
+    width: 8px; height: 8px; border-radius: 2px;
+    background: var(--primary-bright); transform: rotate(45deg);
+  }
+  .service-link {
+    margin-top: auto; display: inline-flex; align-items: center; gap: 8px;
+    color: var(--accent); font-weight: 600; width: fit-content;
+    transition: gap var(--dur) var(--ease-out), color var(--dur) var(--ease-out);
+  }
+  .service-link:hover { gap: 14px; color: var(--accent-bright); }
+
+  .voyage-section {
+    background: linear-gradient(180deg, rgba(7, 17, 32, 0.6), transparent);
+    border-block: 1px solid var(--border);
+  }
+  .voyage-track {
+    list-style: none; padding: 0; margin: 0;
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-6); position: relative;
+  }
+  .voyage-track::before {
+    content: ''; position: absolute; top: 22px; left: 6%; right: 6%; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--primary-bright), var(--accent), transparent);
+    opacity: 0.4;
+  }
+  .voyage-step { position: relative; }
+  .voyage-marker {
+    display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+    background: var(--bg-deep); border: 1px solid var(--primary);
+    margin-bottom: var(--space-6); position: relative; z-index: 1;
+    transition: border-color var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out);
+  }
+  .voyage-step:hover .voyage-marker { border-color: var(--accent); box-shadow: 0 0 24px rgba(212, 162, 76, 0.28); }
+  .voyage-index { font-family: var(--font-display); font-weight: 700; font-size: 0.92rem; color: var(--primary-bright); }
+  .voyage-step:hover .voyage-index { color: var(--accent); }
+  .voyage-meta { display: flex; align-items: baseline; gap: 10px; }
+  .voyage-step-name { font-family: var(--font-display); font-size: 1.28rem; font-weight: 700; color: var(--text); letter-spacing: 0.14em; }
+  .voyage-en { font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-faint); }
+  .voyage-title { margin-top: var(--space-2); font-size: 1.05rem; font-weight: 700; color: var(--primary-bright); }
+  .voyage-body { margin-top: var(--space-3); color: var(--text-muted); font-size: 0.92rem; }
+
+  .reason-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-8) var(--space-12); }
+  .reason-item { display: grid; grid-template-columns: auto 1fr; gap: var(--space-3) var(--space-4); align-items: start; }
+  .reason-dot {
+    width: 12px; height: 12px; margin-top: 8px; border-radius: 50%;
+    background: var(--accent); box-shadow: 0 0 0 4px var(--accent-dim);
+  }
+  .reason-title { font-size: 1.14rem; font-weight: 700; }
+  .reason-body { grid-column: 2; color: var(--text-muted); font-size: 0.95rem; }
+
+  .cta-section { padding-block: clamp(40px, 6vw, 72px) var(--space-16); }
+  .cta-card {
+    position: relative; padding: clamp(40px, 6vw, 80px);
+    border-radius: var(--radius-lg); border: 1px solid rgba(212, 162, 76, 0.28);
+    background:
+      radial-gradient(700px 340px at 85% 0%, rgba(212, 162, 76, 0.16), transparent 60%),
+      linear-gradient(160deg, rgba(30, 111, 159, 0.22), rgba(10, 22, 40, 0.6));
+    overflow: hidden;
+  }
+  .cta-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(45, 165, 199, 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(45, 165, 199, 0.06) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(circle at 30% 20%, #000, transparent 75%);
+    -webkit-mask-image: radial-gradient(circle at 30% 20%, #000, transparent 75%);
+    pointer-events: none;
+  }
+  .cta-content { position: relative; max-width: 60ch; }
+  .cta-content .h2 { margin-top: var(--space-4); }
+  .cta-content .lead { margin-top: var(--space-6); }
+  .cta-actions { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-8); }
+
+  @media (max-width: 980px) {
+    .hero-inner { grid-template-columns: 1fr; gap: var(--space-12); }
+    .hero-visual { order: -1; }
+    .compass-card { width: min(320px, 70vw); }
+    .voyage-track { grid-template-columns: repeat(2, 1fr); gap: var(--space-8) var(--space-6); }
+    .voyage-track::before { display: none; }
+  }
+  @media (max-width: 720px) {
+    .pain-grid, .service-grid, .reason-grid { grid-template-columns: 1fr; }
+    .voyage-track { grid-template-columns: 1fr; }
+    .hero-facts { gap: var(--space-6); }
+  }
+</style>

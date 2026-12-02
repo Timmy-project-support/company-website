@@ -1,0 +1,241 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import { getCollection, render } from 'astro:content';
+import { LOCALES, type Locale } from '../../../i18n/config';
+import { blog } from '../../../i18n/content/blog';
+import { localizePath } from '../../../i18n/utils';
+
+export async function getStaticPaths() {
+  const paths = [];
+  for (const lang of LOCALES) {
+    const posts = await getCollection('blog', ({ data }) => data.lang === lang);
+    for (const post of posts) {
+      const slug = post.id.replace(`${lang}/`, '');
+      paths.push({ params: { lang, slug }, props: { post } });
+    }
+  }
+  return paths;
+}
+
+const { lang, slug } = Astro.params as { lang: Locale; slug: string };
+const { post } = Astro.props;
+const locale = lang;
+const c = blog[locale];
+
+const { Content } = await render(post);
+
+const all = await getCollection('blog', ({ data }) => data.lang === locale);
+const related = all
+  .filter((p) => p.id !== post.id)
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 3);
+
+const readingTime = (body: string) => {
+  if (!body) return 1;
+  if (locale === 'zh') {
+    const cjk = (body.match(/[\u4e00-\u9fff]/g) || []).length;
+    const words = body.split(/\s+/).length;
+    return Math.max(1, Math.round(cjk / 350 + words / 200));
+  }
+  return Math.max(1, Math.round(body.split(/\s+/).length / 200));
+};
+const rt = readingTime(post.body ?? '');
+
+const dateFmt = new Intl.DateTimeFormat(locale === 'zh' ? 'zh-TW' : 'en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+});
+---
+
+<Layout locale={locale} title={post.data.title} description={post.data.description} path={`/blog/${slug}`}>
+  <article class="post">
+    <header class="post-header">
+      <div class="container post-header-inner">
+        <a href={localizePath('/blog', locale)} class="back-link">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M13 8 H3 M7 4 L3 8 L7 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          {c.backToBlog}
+        </a>
+        <span class="post-cat">{post.data.category}</span>
+        <h1 class="post-h1">{post.data.title}</h1>
+        <p class="lead post-lead">{post.data.description}</p>
+        <div class="post-meta">
+          <span>{c.publishedOn} {dateFmt.format(post.data.pubDate)}</span>
+          <span class="dot">·</span>
+          <span>{rt} {c.minRead}</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="container">
+      <div class="post-body">
+        <Content />
+      </div>
+
+      <aside class="post-cta reveal">
+        <div>
+          <span class="eyebrow">{locale === 'zh' ? '想把文章變成行動？' : 'Ready to turn this into action?'}</span>
+          <h2 class="h3">
+            {locale === 'zh' ? '讓我們聊聊你的下一步' : 'Let’s talk about your next step'}
+          </h2>
+        </div>
+        <a href={localizePath('/contact', locale)} class="btn btn--gold">
+          {locale === 'zh' ? '預約免費初步診斷' : 'Book a Free Assessment'}
+        </a>
+      </aside>
+    </div>
+
+    {related.length > 0 && (
+      <section class="related">
+        <div class="container">
+          <h2 class="h3 related-title">{c.relatedTitle}</h2>
+          <div class="related-grid">
+            {related.map((p) => (
+              <a href={localizePath(`/blog/${p.id.replace(`${locale}/`, '')}`, locale)} class="related-card">
+                <span class="post-cat">{p.data.category}</span>
+                <h3 class="related-card-title">{p.data.title}</h3>
+                <span class="related-meta">{dateFmt.format(p.data.pubDate)}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+    )}
+  </article>
+</Layout>
+
+<style>
+  .post-header {
+    position: relative;
+    padding-top: clamp(40px, 6vw, 72px);
+    padding-bottom: clamp(32px, 4vw, 48px);
+    border-bottom: 1px solid var(--border);
+  }
+  .post-header::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(600px 260px at 15% 0%, rgba(30, 111, 159, 0.16), transparent 65%);
+    pointer-events: none;
+  }
+  .post-header-inner { position: relative; z-index: 1; max-width: 780px; }
+  .back-link {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 0.86rem; color: var(--text-muted); margin-bottom: var(--space-8);
+    transition: color var(--dur) var(--ease-out), gap var(--dur) var(--ease-out);
+  }
+  .back-link:hover { color: var(--primary-bright); gap: 12px; }
+  .post-cat {
+    display: block; font-size: 0.76rem; font-weight: 600; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--primary-bright); margin-bottom: var(--space-4);
+  }
+  .post-h1 { font-size: clamp(1.9rem, 4.4vw, 3rem); font-weight: 700; text-wrap: balance; }
+  .post-lead { margin-top: var(--space-6); max-width: 60ch; }
+  .post-meta {
+    display: flex; align-items: center; gap: 10px; margin-top: var(--space-6);
+    font-size: 0.86rem; color: var(--text-faint);
+  }
+  .dot { opacity: 0.5; }
+
+  .post-body {
+    max-width: 780px;
+    margin-inline: auto;
+    padding-block: clamp(40px, 6vw, 72px);
+    color: var(--text-muted);
+    font-size: 1.06rem;
+    line-height: 1.9;
+  }
+
+  /* Markdown prose */
+  .post-body :global(h2) {
+    color: var(--text);
+    font-size: clamp(1.4rem, 2.6vw, 1.85rem);
+    margin-top: var(--space-12);
+    margin-bottom: var(--space-5);
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--border);
+  }
+  .post-body :global(h3) {
+    color: var(--text);
+    font-size: 1.24rem;
+    margin-top: var(--space-8);
+    margin-bottom: var(--space-4);
+  }
+  .post-body :global(p) { margin-bottom: var(--space-5); }
+  .post-body :global(strong) { color: var(--text); font-weight: 700; }
+  .post-body :global(a) {
+    color: var(--primary-bright);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+  }
+  .post-body :global(a:hover) { color: var(--accent); }
+  .post-body :global(ul),
+  .post-body :global(ol) { margin-bottom: var(--space-5); padding-left: 1.3em; }
+  .post-body :global(li) { margin-bottom: var(--space-2); }
+  .post-body :global(li::marker) { color: var(--primary-bright); }
+  .post-body :global(blockquote) {
+    margin: var(--space-8) 0;
+    padding: var(--space-4) var(--space-6);
+    border-left: 2px solid var(--accent);
+    background: var(--accent-dim);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    color: var(--text);
+    font-style: italic;
+  }
+  .post-body :global(code) {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.9em;
+    background: rgba(45, 165, 199, 0.12);
+    border: 1px solid rgba(45, 165, 199, 0.2);
+    border-radius: 4px;
+    padding: 2px 6px;
+    color: var(--primary-bright);
+  }
+  .post-body :global(pre) {
+    background: var(--bg-deep);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: var(--space-5);
+    overflow-x: auto;
+    margin-bottom: var(--space-6);
+  }
+  .post-body :global(pre code) { background: none; border: 0; padding: 0; color: var(--text); }
+  .post-body :global(hr) {
+    border: 0; height: 1px; margin: var(--space-12) 0;
+    background: linear-gradient(90deg, transparent, var(--border-strong), transparent);
+  }
+  .post-body :global(img) { border-radius: var(--radius); margin: var(--space-6) 0; }
+  .post-body :global(table) { width: 100%; border-collapse: collapse; margin-bottom: var(--space-6); font-size: 0.95rem; }
+  .post-body :global(th),
+  .post-body :global(td) { border: 1px solid var(--border); padding: 10px 14px; text-align: left; }
+  .post-body :global(th) { background: var(--surface); color: var(--text); }
+
+  .post-cta {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-6);
+    max-width: 780px; margin-inline: auto; margin-bottom: var(--space-16);
+    padding: var(--space-8);
+    border-radius: var(--radius-lg);
+    border: 1px solid rgba(212, 162, 76, 0.28);
+    background: linear-gradient(150deg, rgba(30, 111, 159, 0.18), rgba(10, 22, 40, 0.5));
+  }
+  .post-cta .h3 { margin-top: var(--space-2); }
+
+  .related { padding-block: var(--space-16); border-top: 1px solid var(--border); background: linear-gradient(180deg, rgba(7, 17, 32, 0.5), transparent); }
+  .related-title { margin-bottom: var(--space-8); }
+  .related-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-6); }
+  .related-card {
+    display: flex; flex-direction: column; gap: var(--space-3);
+    padding: var(--space-6); border-radius: var(--radius);
+    border: 1px solid var(--border); background: var(--surface);
+    transition: transform var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out), background-color var(--dur) var(--ease-out);
+  }
+  .related-card:hover { transform: translateY(-4px); border-color: rgba(45, 165, 199, 0.35); background: var(--surface-hover); }
+  .related-card-title { font-size: 1.08rem; font-weight: 700; line-height: 1.4; }
+  .related-meta { font-size: 0.82rem; color: var(--text-faint); margin-top: auto; }
+
+  @media (max-width: 860px) {
+    .related-grid { grid-template-columns: 1fr; }
+  }
+</style>

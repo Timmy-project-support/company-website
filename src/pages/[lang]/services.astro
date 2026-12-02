@@ -1,0 +1,213 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PageHero from '../../components/PageHero.astro';
+import { LOCALES, type Locale } from '../../i18n/config';
+import { services } from '../../i18n/content/services';
+import { localizePath } from '../../i18n/utils';
+
+export function getStaticPaths() {
+  return LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const locale = Astro.params.lang as Locale;
+const c = services[locale];
+---
+
+<Layout locale={locale} title={c.hero.eyebrow} description={c.hero.desc} path="/services">
+  <PageHero eyebrow={c.hero.eyebrow} title={c.hero.title} desc={c.hero.desc} />
+
+  {c.offerings.map((svc, idx) => (
+    <section id={svc.id} class:list={['section service-block', { 'is-alt': idx % 2 === 1 }]}>
+      <div class="container">
+        <div class="service-intro">
+          <div class="intro-main reveal">
+            <span class="eyebrow">{svc.eyebrow}</span>
+            <h2 class="h2 intro-title">{svc.title}</h2>
+            <p class="lead">{svc.lead}</p>
+            <div class="audience">
+              <span class="audience-label">{svc.audienceLabel}</span>
+              <ul class="audience-list">
+                {svc.audience.map((a) => <li>{a}</li>)}
+              </ul>
+            </div>
+          </div>
+
+          <aside class="intro-side reveal">
+            <h3 class="side-title">{svc.sideTitle}</h3>
+            <ul class="deliverables">
+              {svc.deliverables.map((d, i) => (
+                <li>
+                  <span class="deliverable-idx">{String(i + 1).padStart(2, '0')}</span>
+                  <span>{d}</span>
+                </li>
+              ))}
+            </ul>
+          </aside>
+        </div>
+
+        <div class="module-head reveal">
+          <span class="eyebrow">{svc.moduleEyebrow}</span>
+          <h3 class="h3">{svc.moduleTitle}</h3>
+        </div>
+
+        <div class="module-grid">
+          {svc.modules.map((m, i) => (
+            <article class="module-card reveal">
+              <span class="module-idx">{String(i + 1).padStart(2, '0')}</span>
+              <h4 class="module-title">{m.title}</h4>
+              <p class="module-body">{m.body}</p>
+              <div class="module-out">
+                {m.out.map((o) => <span class="out-chip">{o}</span>)}
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  ))}
+
+  <section class="section faq-section">
+    <div class="container">
+      <header class="section-head reveal">
+        <span class="eyebrow">{c.faq.eyebrow}</span>
+        <h2 class="h2">{c.faq.title}</h2>
+      </header>
+      <div class="faq-list">
+        {c.faq.items.map((f, i) => (
+          <details class="faq-item reveal" open={i === 0}>
+            <summary class="faq-q">
+              <span>{f.q}</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="faq-a"><p>{f.a}</p></div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-section">
+    <div class="container">
+      <div class="cta-card reveal">
+        <div class="cta-content">
+          <span class="eyebrow">{c.cta.eyebrow}</span>
+          <h2 class="h2">{c.cta.title}</h2>
+          <p class="lead">{c.cta.lead}</p>
+          <div class="cta-actions">
+            <a href={localizePath('/contact', locale)} class="btn btn--gold">{c.cta.primary}</a>
+            <a href={localizePath('/scenarios', locale)} class="btn btn--ghost">{c.cta.secondary}</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .service-block.is-alt {
+    background: linear-gradient(180deg, rgba(7, 17, 32, 0.55), transparent);
+    border-block: 1px solid var(--border);
+  }
+  .service-intro {
+    display: grid; grid-template-columns: 1.5fr 1fr;
+    gap: var(--space-16); align-items: start; margin-bottom: var(--space-24);
+  }
+  .intro-title { margin-top: var(--space-4); margin-bottom: var(--space-6); }
+  .audience { margin-top: var(--space-8); padding-top: var(--space-6); border-top: 1px solid var(--border); }
+  .audience-label {
+    font-size: 0.78rem; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--accent); font-weight: 600;
+  }
+  .audience-list {
+    list-style: none; padding: 0; margin: var(--space-4) 0 0;
+    display: flex; flex-wrap: wrap; gap: var(--space-3);
+  }
+  .audience-list li {
+    font-size: 0.88rem; color: var(--text); padding: 7px 16px;
+    border-radius: var(--radius-pill); background: var(--primary-dim);
+    border: 1px solid rgba(45, 165, 199, 0.22);
+  }
+  .intro-side {
+    padding: var(--space-8); border-radius: var(--radius);
+    border: 1px solid rgba(212, 162, 76, 0.25);
+    background: linear-gradient(165deg, rgba(212, 162, 76, 0.1), rgba(10, 22, 40, 0.3));
+  }
+  .side-title {
+    font-family: var(--font-body); font-size: 0.82rem; font-weight: 700;
+    letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: var(--space-6);
+  }
+  .deliverables { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-4); }
+  .deliverables li {
+    display: flex; gap: var(--space-3); align-items: baseline;
+    font-size: 0.96rem; padding-bottom: var(--space-4);
+    border-bottom: 1px solid var(--border);
+  }
+  .deliverables li:last-child { border-bottom: 0; padding-bottom: 0; }
+  .deliverable-idx {
+    font-family: var(--font-display); font-size: 0.8rem; font-weight: 700;
+    color: var(--accent); flex-shrink: 0; min-width: 24px;
+  }
+  .module-head { margin-bottom: var(--space-12); }
+  .module-head .h3 { margin-top: var(--space-3); }
+  .module-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-6); }
+  .module-card {
+    position: relative; padding: var(--space-8); border-radius: var(--radius);
+    border: 1px solid var(--border); background: var(--surface);
+    transition: transform var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out), background-color var(--dur) var(--ease-out);
+  }
+  .module-card:hover { transform: translateY(-4px); border-color: rgba(45, 165, 199, 0.35); background: var(--surface-hover); }
+  .module-idx {
+    display: inline-block; font-family: var(--font-display); font-size: 0.82rem;
+    font-weight: 700; color: var(--primary-bright); letter-spacing: 0.1em;
+    padding: 4px 10px; border: 1px solid rgba(45, 165, 199, 0.3); border-radius: var(--radius-sm);
+  }
+  .module-title { margin-top: var(--space-5); font-size: 1.2rem; font-weight: 700; }
+  .module-body { margin-top: var(--space-3); color: var(--text-muted); font-size: 0.95rem; }
+  .module-out { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-6); }
+  .out-chip {
+    font-size: 0.78rem; color: var(--text); padding: 5px 12px;
+    border-radius: var(--radius-pill); background: var(--accent-dim);
+    border: 1px solid rgba(212, 162, 76, 0.22);
+  }
+  .faq-section { border-top: 1px solid var(--border); }
+  .section-head { margin-bottom: var(--space-12); }
+  .faq-list { display: grid; gap: var(--space-3); max-width: 860px; }
+  .faq-item {
+    border: 1px solid var(--border); border-radius: var(--radius);
+    background: var(--surface); overflow: hidden;
+    transition: border-color var(--dur) var(--ease-out);
+  }
+  .faq-item[open] { border-color: rgba(45, 165, 199, 0.3); }
+  .faq-q {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: var(--space-4); padding: var(--space-6) var(--space-8);
+    cursor: pointer; font-weight: 600; font-size: 1.02rem; list-style: none;
+  }
+  .faq-q::-webkit-details-marker { display: none; }
+  .faq-icon { position: relative; flex-shrink: 0; width: 18px; height: 18px; }
+  .faq-icon::before, .faq-icon::after {
+    content: ''; position: absolute; top: 50%; left: 50%;
+    background: var(--primary-bright); transform: translate(-50%, -50%);
+    transition: transform var(--dur) var(--ease-out);
+  }
+  .faq-icon::before { width: 14px; height: 1.6px; }
+  .faq-icon::after { width: 1.6px; height: 14px; }
+  .faq-item[open] .faq-icon::after { transform: translate(-50%, -50%) rotate(90deg); opacity: 0; }
+  .faq-a { padding: 0 var(--space-8) var(--space-6); color: var(--text-muted); }
+  .cta-section { padding-block: var(--space-24) var(--space-16); }
+  .cta-card {
+    padding: clamp(40px, 6vw, 72px); border-radius: var(--radius-lg);
+    border: 1px solid rgba(212, 162, 76, 0.28);
+    background:
+      radial-gradient(700px 320px at 90% 0%, rgba(212, 162, 76, 0.16), transparent 60%),
+      linear-gradient(160deg, rgba(30, 111, 159, 0.22), rgba(10, 22, 40, 0.6));
+  }
+  .cta-content { max-width: 60ch; }
+  .cta-content .h2 { margin-top: var(--space-4); }
+  .cta-content .lead { margin-top: var(--space-6); }
+  .cta-actions { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-8); }
+
+  @media (max-width: 980px) { .service-intro { grid-template-columns: 1fr; gap: var(--space-8); } }
+  @media (max-width: 720px) { .module-grid { grid-template-columns: 1fr; } }
+</style>

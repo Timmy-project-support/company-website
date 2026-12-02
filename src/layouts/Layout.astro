@@ -1,31 +1,39 @@
 ---
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import { common } from '../i18n/common';
+import { LOCALES, HTML_LANG, OG_LOCALE, type Locale } from '../i18n/config';
+import { localizePath } from '../i18n/utils';
 import '../styles/global.css';
 
 interface Props {
+  locale: Locale;
   title?: string;
   description?: string;
+  path?: string;
 }
 
-const {
-  title = 'São Gabriel AI｜中小企業的 AI 轉型領航者',
-  description = 'São Gabriel AI（聖加百列）專注為中小企業提供 AI 轉型策略諮詢與落地實戰培訓，從策略校準到團隊賦能，全程領航，開闢屬於你的 AI 新航路。',
-} = Astro.props;
+const { locale, title, description, path } = Astro.props;
+const meta = common[locale].meta;
+const fullTitle = title ? `${title}｜São Gabriel AI` : meta.defaultTitle;
+const desc = description ?? meta.defaultDesc;
 
-const fullTitle = title.includes('São Gabriel') ? title : `${title}｜São Gabriel AI`;
+const strippedPath = Astro.url.pathname.replace(/^\/(zh|en)/, '');
+const currentPath = path ?? (strippedPath || '/');
+const canonical = new URL(localizePath(currentPath, locale), Astro.site ?? Astro.url.origin);
 ---
 
 <!doctype html>
-<html lang="zh-Hant">
+<html lang={HTML_LANG[locale]}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="generator" content={Astro.generator} />
     <title>{fullTitle}</title>
-    <meta name="description" content={description} />
+    <meta name="description" content={desc} />
     <meta name="theme-color" content="#0a1628" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={canonical.href} />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -34,18 +42,27 @@ const fullTitle = title.includes('São Gabriel') ? title : `${title}｜São Gabr
       rel="stylesheet"
     />
 
+    {LOCALES.map((l) => (
+      <link
+        rel="alternate"
+        hreflang={l === 'zh' ? 'zh-Hant' : 'en'}
+        href={new URL(localizePath(currentPath, l), Astro.site ?? Astro.url.origin).href}
+      />
+    ))}
+
     <meta property="og:type" content="website" />
     <meta property="og:title" content={fullTitle} />
-    <meta property="og:description" content={description} />
-    <meta property="og:locale" content="zh_TW" />
+    <meta property="og:description" content={desc} />
+    <meta property="og:locale" content={OG_LOCALE[locale]} />
+    <meta property="og:url" content={canonical.href} />
   </head>
   <body>
-    <a href="#main" class="skip-link">跳至主要內容</a>
-    <Header />
+    <a href="#main" class="skip-link">{common[locale].nav.skip}</a>
+    <Header locale={locale} />
     <main id="main">
       <slot />
     </main>
-    <Footer />
+    <Footer locale={locale} />
 
     <script>
       const reveals = document.querySelectorAll('.reveal');

@@ -1,0 +1,158 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import PageHero from '../../../components/PageHero.astro';
+import { getCollection } from 'astro:content';
+import { LOCALES, type Locale } from '../../../i18n/config';
+import { blog } from '../../../i18n/content/blog';
+import { localizePath } from '../../../i18n/utils';
+
+export function getStaticPaths() {
+  return LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const locale = Astro.params.lang as Locale;
+const c = blog[locale];
+
+const posts = (await getCollection('blog', ({ data }) => data.lang === locale)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+const featured = posts.find((p) => p.data.featured) ?? posts[0];
+const rest = posts.filter((p) => p.id !== featured?.id);
+
+const dateFmt = new Intl.DateTimeFormat(locale === 'zh' ? 'zh-TW' : 'en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+});
+const fmt = (d: Date) => dateFmt.format(d);
+---
+
+<Layout locale={locale} title={c.eyebrow} description={c.desc} path="/blog">
+  <PageHero eyebrow={c.eyebrow} title={c.title} desc={c.desc} />
+
+  <section class="section">
+    <div class="container">
+      {posts.length === 0 && <p class="lead muted">{c.empty}</p>}
+
+      {featured && (
+        <a href={localizePath(`/blog/${featured.id.replace(`${locale}/`, '')}`, locale)} class="featured reveal">
+          <div class="featured-body">
+            <span class="post-badge">{c.featuredLabel}</span>
+            <span class="post-cat">{featured.data.category}</span>
+            <h2 class="featured-title">{featured.data.title}</h2>
+            <p class="featured-desc">{featured.data.description}</p>
+            <div class="post-meta">
+              <span>{fmt(featured.data.pubDate)}</span>
+            </div>
+            <span class="post-link">
+              {c.readArticle}
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M3 8 H13 M9 4 L13 8 L9 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+          </div>
+          <div class="featured-graphic" aria-hidden="true">
+            <div class="fg-ring"></div>
+            <div class="fg-grid"></div>
+          </div>
+        </a>
+      )}
+
+      {rest.length > 0 && (
+        <div class="post-grid">
+          {rest.map((post) => (
+            <a href={localizePath(`/blog/${post.id.replace(`${locale}/`, '')}`, locale)} class="post-card reveal">
+              <span class="post-cat">{post.data.category}</span>
+              <h3 class="post-title">{post.data.title}</h3>
+              <p class="post-desc">{post.data.description}</p>
+              <div class="post-meta">
+                <span>{fmt(post.data.pubDate)}</span>
+              </div>
+              <span class="post-link">
+                {c.readMore}
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M3 8 H13 M9 4 L13 8 L9 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .featured {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: var(--space-8);
+    align-items: stretch;
+    padding: var(--space-12);
+    border-radius: var(--radius-lg);
+    border: 1px solid rgba(212, 162, 76, 0.28);
+    background:
+      radial-gradient(600px 300px at 88% 0%, rgba(212, 162, 76, 0.14), transparent 60%),
+      linear-gradient(160deg, rgba(30, 111, 159, 0.16), rgba(10, 22, 40, 0.5));
+    margin-bottom: var(--space-16);
+    transition: transform var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out);
+  }
+  .featured:hover { transform: translateY(-4px); border-color: rgba(212, 162, 76, 0.45); }
+
+  .featured-body { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); }
+  .post-badge {
+    font-size: 0.72rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase;
+    color: #241a06; background: linear-gradient(135deg, var(--accent-bright), var(--accent));
+    padding: 5px 12px; border-radius: var(--radius-pill);
+  }
+  .post-cat {
+    font-size: 0.76rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--primary-bright);
+  }
+  .featured-title {
+    font-size: clamp(1.5rem, 3vw, 2.2rem);
+    font-weight: 700; margin-top: var(--space-2); text-wrap: balance;
+  }
+  .featured-desc { color: var(--text-muted); max-width: 52ch; }
+  .post-meta { font-size: 0.84rem; color: var(--text-faint); margin-top: var(--space-2); }
+  .post-link {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: var(--space-4);
+    color: var(--accent); font-weight: 600;
+    transition: gap var(--dur) var(--ease-out), color var(--dur) var(--ease-out);
+  }
+  .featured:hover .post-link, .post-card:hover .post-link { gap: 14px; color: var(--accent-bright); }
+
+  .featured-graphic { position: relative; border-radius: var(--radius); overflow: hidden; min-height: 220px; }
+  .fg-ring {
+    position: absolute; inset: 12%; border-radius: 50%;
+    border: 1px dashed rgba(212, 162, 76, 0.4);
+  }
+  .fg-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(45, 165, 199, 0.1) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(45, 165, 199, 0.1) 1px, transparent 1px);
+    background-size: 34px 34px;
+    mask-image: radial-gradient(circle at 60% 50%, #000, transparent 72%);
+    -webkit-mask-image: radial-gradient(circle at 60% 50%, #000, transparent 72%);
+  }
+
+  .post-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-6); }
+  .post-card {
+    display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3);
+    padding: var(--space-8); border-radius: var(--radius);
+    border: 1px solid var(--border); background: var(--surface);
+    transition: transform var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out), background-color var(--dur) var(--ease-out);
+  }
+  .post-card:hover { transform: translateY(-5px); border-color: rgba(45, 165, 199, 0.35); background: var(--surface-hover); }
+  .post-title { font-size: 1.24rem; font-weight: 700; text-wrap: balance; }
+  .post-desc { color: var(--text-muted); font-size: 0.94rem; }
+  .post-card .post-meta { margin-top: auto; padding-top: var(--space-4); }
+
+  @media (max-width: 980px) {
+    .featured { grid-template-columns: 1fr; }
+    .post-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 640px) { .post-grid { grid-template-columns: 1fr; } }
+</style>

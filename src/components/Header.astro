@@ -1,19 +1,27 @@
 ---
-const navItems = [
-  { href: '/', label: '首頁' },
-  { href: '/services', label: '服務總覽' },
-  { href: '/scenarios', label: '落地場景' },
-  { href: '/about', label: '關於我們' },
-  { href: '/contact', label: '預約諮詢' },
-];
+import { common, getNavItems } from '../i18n/common';
+import { LOCALE_LABELS, LOCALE_SHORT, type Locale } from '../i18n/config';
+import { localizePath, switchLocalePath } from '../i18n/utils';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = common[locale];
+const navItems = getNavItems(locale);
+
 const path = Astro.url.pathname;
+const isHome = path === `/${locale}` || path === `/${locale}/` || path === '/';
 const isActive = (href: string) =>
-  href === '/' ? path === '/' : path.startsWith(href);
+  href === '/' ? isHome : path.startsWith(localizePath(href, locale));
+
+const otherLocale: Locale = locale === 'zh' ? 'en' : 'zh';
+const switchHref = switchLocalePath(path, otherLocale);
 ---
 
-<header class="site-header" id="siteHeader">
+<header class="site-header" id="siteHeader" data-locale={locale}>
   <div class="container header-inner">
-    <a href="/" class="brand" aria-label="São Gabriel AI 首頁">
+    <a href={localizePath('/', locale)} class="brand" aria-label={`${t.brand.name}${t.brand.ai}`}>
       <span class="brand-mark">
         <svg width="34" height="34" viewBox="0 0 48 48" fill="none" aria-hidden="true">
           <defs>
@@ -35,16 +43,16 @@ const isActive = (href: string) =>
         </svg>
       </span>
       <span class="brand-text">
-        <span class="brand-name">São Gabriel<span class="brand-ai"> AI</span></span>
-        <span class="brand-sub">聖加百列 · 智慧轉型顧問</span>
+        <span class="brand-name">{t.brand.name}<span class="brand-ai">{t.brand.ai}</span></span>
+        <span class="brand-sub">{t.brand.sub}</span>
       </span>
     </a>
 
-    <nav class="main-nav" aria-label="主選單">
+    <nav class="main-nav" aria-label="Main">
       {navItems.map((item) => (
         <a
-          href={item.href}
-          class:list={['nav-link', { 'is-active': isActive(item.href) }]}
+          href={localizePath(item.path, locale)}
+          class:list={['nav-link', { 'is-active': isActive(item.path) }]}
         >
           {item.label}
         </a>
@@ -52,11 +60,21 @@ const isActive = (href: string) =>
     </nav>
 
     <div class="header-actions">
-      <a href="/contact" class="btn btn--primary header-cta">預約免費診斷</a>
+      <a
+        href={switchHref}
+        class="lang-switch"
+        aria-label={t.nav.langSwitchLabel}
+        hreflang={otherLocale}
+      >
+        <span class="lang-inactive">{LOCALE_SHORT[locale]}</span>
+        <span class="lang-divider">/</span>
+        <span class="lang-active">{LOCALE_SHORT[otherLocale]}</span>
+      </a>
+      <a href={localizePath('/contact', locale)} class="btn btn--primary header-cta">{t.nav.cta}</a>
       <button
         class="menu-toggle"
         id="menuToggle"
-        aria-label="開啟選單"
+        aria-label={t.nav.menuOpen}
         aria-expanded="false"
         aria-controls="mobileNav"
       >
@@ -65,16 +83,19 @@ const isActive = (href: string) =>
     </div>
   </div>
 
-  <nav class="mobile-nav" id="mobileNav" aria-label="行動版選單">
+  <nav class="mobile-nav" id="mobileNav" aria-label="Mobile">
     {navItems.map((item) => (
       <a
-        href={item.href}
-        class:list={['mobile-link', { 'is-active': isActive(item.href) }]}
+        href={localizePath(item.path, locale)}
+        class:list={['mobile-link', { 'is-active': isActive(item.path) }]}
       >
         {item.label}
       </a>
     ))}
-    <a href="/contact" class="btn btn--primary mobile-cta">預約免費診斷</a>
+    <a href={switchHref} class="mobile-link mobile-lang" hreflang={otherLocale}>
+      {t.nav.langSwitchLabel}：{LOCALE_LABELS[otherLocale]}
+    </a>
+    <a href={localizePath('/contact', locale)} class="btn btn--primary mobile-cta">{t.nav.cta}</a>
   </nav>
 </header>
 
@@ -188,6 +209,37 @@ const isActive = (href: string) =>
     gap: var(--space-4);
   }
 
+  .lang-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    padding: 7px 13px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    color: var(--text-muted);
+    transition: border-color var(--dur) var(--ease-out), color var(--dur) var(--ease-out);
+  }
+
+  .lang-switch:hover {
+    border-color: var(--primary-bright);
+  }
+
+  .lang-inactive {
+    color: var(--text-faint);
+  }
+
+  .lang-divider {
+    color: var(--text-faint);
+    opacity: 0.6;
+  }
+
+  .lang-active {
+    color: var(--accent);
+  }
+
   .header-cta {
     padding: 11px 22px;
     font-size: 0.9rem;
@@ -236,7 +288,7 @@ const isActive = (href: string) =>
   }
 
   .mobile-nav.is-open {
-    max-height: 460px;
+    max-height: 560px;
     padding-bottom: 20px;
   }
 
@@ -252,11 +304,17 @@ const isActive = (href: string) =>
     color: var(--accent);
   }
 
+  .mobile-lang {
+    color: var(--primary-bright);
+    font-size: 0.9rem;
+    margin-top: 8px;
+  }
+
   .mobile-cta {
     margin-top: 14px;
   }
 
-  @media (max-width: 900px) {
+  @media (max-width: 1040px) {
     .main-nav,
     .header-cta {
       display: none;

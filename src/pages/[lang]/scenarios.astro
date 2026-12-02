@@ -1,0 +1,207 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PageHero from '../../components/PageHero.astro';
+import { LOCALES, type Locale } from '../../i18n/config';
+import { scenarios } from '../../i18n/content/scenarios';
+import { localizePath } from '../../i18n/utils';
+
+export function getStaticPaths() {
+  return LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const locale = Astro.params.lang as Locale;
+const c = scenarios[locale];
+---
+
+<Layout locale={locale} title={c.hero.eyebrow} description={c.hero.desc} path="/scenarios">
+  <PageHero eyebrow={c.hero.eyebrow} title={c.hero.title} desc={c.hero.desc} />
+
+  <section class="section">
+    <div class="container">
+      <div class="scenario-grid">
+        {c.items.map((s) => (
+          <article class="scenario-card reveal">
+            <div class="scenario-top">
+              <span class="scenario-icon" aria-hidden="true">
+                {s.icon === 'chat' && (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M4 5h16v11H8l-4 4V5z" stroke-linejoin="round" />
+                    <path d="M8 9h8 M8 12.5h5" stroke-linecap="round" />
+                  </svg>
+                )}
+                {s.icon === 'chart' && (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M4 20V4" stroke-linecap="round" />
+                    <path d="M4 20h16" stroke-linecap="round" />
+                    <path d="M8 16v-4 M12 16V8 M16 16v-6" stroke-linecap="round" />
+                  </svg>
+                )}
+                {s.icon === 'doc' && (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M6 3h8l4 4v14H6z" stroke-linejoin="round" />
+                    <path d="M14 3v4h4" stroke-linejoin="round" />
+                    <path d="M9 12h6 M9 15.5h6" stroke-linecap="round" />
+                  </svg>
+                )}
+                {s.icon === 'book' && (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z" stroke-linejoin="round" />
+                    <path d="M4 5.5V20.5" />
+                  </svg>
+                )}
+                {s.icon === 'grid' && (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <rect x="4" y="4" width="7" height="7" rx="1" />
+                    <rect x="13" y="4" width="7" height="7" rx="1" />
+                    <rect x="4" y="13" width="7" height="7" rx="1" />
+                    <rect x="13" y="13" width="7" height="7" rx="1" />
+                  </svg>
+                )}
+                {s.icon === 'gear' && (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <circle cx="12" cy="12" r="3.2" />
+                    <path d="M12 3v2.6 M12 18.4V21 M3 12h2.6 M18.4 12H21 M5.6 5.6l1.8 1.8 M16.6 16.6l1.8 1.8 M18.4 5.6l-1.8 1.8 M7.4 16.6l-1.8 1.8" stroke-linecap="round" />
+                  </svg>
+                )}
+              </span>
+              <span class="scenario-dept">{s.dept}</span>
+            </div>
+            <h3 class="h3 scenario-title">{s.title}</h3>
+
+            <div class="scenario-block">
+              <span class="block-label">{c.painLabel}</span>
+              <p>{s.pain}</p>
+            </div>
+            <div class="scenario-block">
+              <span class="block-label block-label--accent">{c.approachLabel}</span>
+              <p>{s.approach}</p>
+            </div>
+
+            <div class="scenario-change">
+              {s.change.map((ch) => <span class="change-chip">{ch}</span>)}
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section fit-section">
+    <div class="container">
+      <header class="section-head reveal">
+        <span class="eyebrow">{c.fit.eyebrow}</span>
+        <h2 class="h2">{c.fit.title}</h2>
+        <p class="lead section-sub">{c.fit.sub}</p>
+      </header>
+      <div class="fit-grid">
+        <div class="fit-col fit-col--yes reveal">
+          <h3 class="fit-title">
+            <span class="fit-badge fit-badge--yes" aria-hidden="true"></span>
+            {c.fit.yesTitle}
+          </h3>
+          <ul class="fit-list">
+            {c.fit.yes.map((y) => <li>{y}</li>)}
+          </ul>
+        </div>
+        <div class="fit-col fit-col--no reveal">
+          <h3 class="fit-title">
+            <span class="fit-badge fit-badge--no" aria-hidden="true"></span>
+            {c.fit.noTitle}
+          </h3>
+          <ul class="fit-list fit-list--no">
+            {c.fit.no.map((n) => <li>{n}</li>)}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-section">
+    <div class="container">
+      <div class="cta-card reveal">
+        <div class="cta-content">
+          <span class="eyebrow">{c.cta.eyebrow}</span>
+          <h2 class="h2">{c.cta.title}</h2>
+          <p class="lead">{c.cta.lead}</p>
+          <div class="cta-actions">
+            <a href={localizePath('/contact', locale)} class="btn btn--gold">{c.cta.primary}</a>
+            <a href={localizePath('/services', locale)} class="btn btn--ghost">{c.cta.secondary}</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .scenario-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-6); }
+  .scenario-card {
+    display: flex; flex-direction: column; padding: var(--space-8);
+    border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface);
+    transition: transform var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out), background-color var(--dur) var(--ease-out);
+  }
+  .scenario-card:hover { transform: translateY(-5px); border-color: rgba(45, 165, 199, 0.35); background: var(--surface-hover); }
+  .scenario-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-6); }
+  .scenario-icon {
+    display: grid; place-items: center; width: 46px; height: 46px;
+    border-radius: var(--radius-sm); color: var(--primary-bright);
+    background: var(--primary-dim); border: 1px solid rgba(45, 165, 199, 0.25);
+  }
+  .scenario-icon svg { width: 24px; height: 24px; }
+  .scenario-dept {
+    font-size: 0.76rem; font-weight: 600; letter-spacing: 0.14em; color: var(--accent);
+    padding: 5px 13px; border: 1px solid rgba(212, 162, 76, 0.25); border-radius: var(--radius-pill);
+  }
+  .scenario-title { margin-bottom: var(--space-6); }
+  .scenario-block { margin-bottom: var(--space-5); }
+  .block-label {
+    display: block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.16em;
+    text-transform: uppercase; color: var(--text-faint); margin-bottom: var(--space-2);
+  }
+  .block-label--accent { color: var(--primary-bright); }
+  .scenario-block p { color: var(--text-muted); font-size: 0.93rem; line-height: 1.7; }
+  .scenario-change {
+    display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: auto;
+    padding-top: var(--space-6); border-top: 1px solid var(--border);
+  }
+  .change-chip {
+    font-size: 0.78rem; color: var(--text); padding: 5px 12px;
+    border-radius: var(--radius-pill); background: rgba(45, 165, 199, 0.1);
+    border: 1px solid rgba(45, 165, 199, 0.2);
+  }
+  .fit-section {
+    border-top: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(7, 17, 32, 0.5), transparent);
+  }
+  .section-head { margin-bottom: var(--space-12); }
+  .fit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6); }
+  .fit-col { padding: var(--space-8); border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); }
+  .fit-col--yes { border-color: rgba(45, 165, 199, 0.3); }
+  .fit-col--no { border-color: rgba(212, 162, 76, 0.22); }
+  .fit-title { display: flex; align-items: center; gap: var(--space-3); font-size: 1.16rem; margin-bottom: var(--space-6); }
+  .fit-badge { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+  .fit-badge--yes { background: var(--primary-bright); box-shadow: 0 0 0 4px var(--primary-dim); }
+  .fit-badge--no { background: var(--accent); box-shadow: 0 0 0 4px var(--accent-dim); }
+  .fit-list { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-4); }
+  .fit-list li { position: relative; padding-left: 28px; color: var(--text-muted); font-size: 0.96rem; }
+  .fit-list li::before {
+    content: ''; position: absolute; left: 2px; top: 0.6em;
+    width: 9px; height: 9px; border-radius: 2px;
+    background: var(--primary-bright); transform: rotate(45deg);
+  }
+  .fit-list--no li::before { background: var(--accent); border-radius: 50%; width: 8px; height: 8px; }
+  .cta-section { padding-block: var(--space-24) var(--space-16); }
+  .cta-card {
+    padding: clamp(40px, 6vw, 72px); border-radius: var(--radius-lg);
+    border: 1px solid rgba(212, 162, 76, 0.28);
+    background:
+      radial-gradient(700px 320px at 90% 0%, rgba(212, 162, 76, 0.16), transparent 60%),
+      linear-gradient(160deg, rgba(30, 111, 159, 0.22), rgba(10, 22, 40, 0.6));
+  }
+  .cta-content { max-width: 60ch; }
+  .cta-content .h2 { margin-top: var(--space-4); }
+  .cta-content .lead { margin-top: var(--space-6); }
+  .cta-actions { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-8); }
+  @media (max-width: 1020px) { .scenario-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 720px) { .scenario-grid, .fit-grid { grid-template-columns: 1fr; } }
+</style>
